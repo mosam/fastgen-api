@@ -1,0 +1,28 @@
+#Sometimes you have multiple containers (like an API and a database). 
+#Compose is the manager that starts them all up at once. 
+#In this project, its most important job is the volumes section.
+#It tells the mini-computer: "Hey, when you generate a new video script, don't trap it inside your bubble. 
+#Push it out to the outputs folder on the main Windows laptop so the user can see it."
+
+
+
+services:
+  fastgen-api: #This is just the name you are giving to this specific "service.". It is just a label to keep things organized.
+    build: .  #Look for the instructions (the Dockerfile) right here in this exact folder.(.) is standard computer syntax for "current directory."
+    container_name: fastgen_api_container #Give this running bubble a friendly nickname.If you don't provide this, Docker will auto-generate a random, goofy name for your container
+    ports: #Open a door between your actual Windows machine and the invisible Docker bubble.
+      - "8000:8000" #left 8000 is your physical Windows laptop.
+                     #right 8000 is the invisible bubble's port. 
+                     #This means: "When I type localhost:8000 on my Windows laptop, 
+                     #send that request into the bubble's port 8000."
+    env_file: #Feed the secret API key into the container.
+      - .env #The container is completely isolated. It cannot see your Windows files. 
+             #If you don't explicitly hand it the .env file, your code will crash because os.getenv("GEMINI_API_KEY") will be blank.
+    volumes: #Create a shared "wormhole" between a folder on Windows and a folder in the container.
+              #syntax is "Local_Folder:Container_Folder".
+     
+      - ./outputs:/code/outputs
+      #left side (./outputs) is the folder sitting inside your VS Code project.
+      #right side (/code/outputs) is the folder inside the container.
+      #Because Docker bubbles delete everything inside them when they shut down,
+      #this "volume" ensures that the second an AI script is generated inside Docker, it is instantly copied to your permanent Windows folder so you never lose your work.
